@@ -1,0 +1,15 @@
+# Secrets & environnement local
+.env
+.env.local
+
+# IDE & OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Builds & dépendances (sécurité en plus des .gitignore back/front)
+**/node_modules/
+**/dist/
+**/target/
