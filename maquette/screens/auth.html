@@ -5,27 +5,172 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>FitProgress — Authentification</title>
     <link rel="stylesheet" href="../styles.css" />
+    <style>
+      .auth-wrap {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 20px 18px 36px;
+        gap: 20px;
+      }
+
+      .auth-brand {
+        text-align: center;
+      }
+
+      .auth-logo {
+        width: 56px;
+        height: 56px;
+        margin: 0 auto 12px;
+        border-radius: 16px;
+        background: var(--accent-lime-soft);
+        border: 1px solid rgba(163, 230, 53, 0.35);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .segmented {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        padding: 4px;
+        border-radius: 12px;
+        background: var(--bg-app);
+        border: 1px solid var(--border-subtle);
+        margin-bottom: 16px;
+      }
+
+      .seg-btn {
+        padding: 9px 10px;
+        border-radius: 9px;
+        border: none;
+        background: transparent;
+        color: var(--text-secondary);
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .seg-btn.active {
+        background: var(--accent-lime);
+        color: var(--accent-lime-text);
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-bottom: 14px;
+      }
+
+      .field label {
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--text-secondary);
+      }
+
+      .field input {
+        width: 100%;
+        padding: 11px 13px;
+        border-radius: 10px;
+        border: 1px solid var(--border-subtle);
+        background: var(--bg-app);
+        color: var(--text-primary);
+        font-size: 13px;
+      }
+
+      .field input:focus {
+        outline: none;
+        border-color: var(--accent-lime);
+      }
+
+      .hidden {
+        display: none !important;
+      }
+    </style>
   </head>
-  <body class="screen-body" style="padding-bottom: 24px">
+  <body class="screen-body" style="padding-bottom: 0">
     <div class="status-bar">
       <span class="tabular">4:04</span>
       <span>5G · 100%</span>
     </div>
 
-    <header class="screen-header">
-      <div>
-        <div class="brand-title">FitProgress <span style="color: var(--accent-lime)">🏋️</span></div>
-        <div class="brand-subtitle">Connexion / Inscription</div>
+    <main class="auth-wrap">
+      <div class="auth-brand">
+        <div class="auth-logo">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#A3E635" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m6.5 6.5 11 11" />
+            <path d="m21 21-1-1" />
+            <path d="m3 3 1 1" />
+            <path d="m18 22 4-4" />
+            <path d="m2 6 4-4" />
+            <path d="m3 10 7-7" />
+            <path d="m14 21 7-7" />
+          </svg>
+        </div>
+        <h1 style="font-size: 24px; font-weight: 700; letter-spacing: -0.02em">FitProgress</h1>
+        <p style="font-size: 13px; color: var(--text-secondary); margin-top: 4px">
+          Suivez vos charges, dépassez vos records.
+        </p>
       </div>
-    </header>
 
-    <main class="screen-content">
-      <div class="placeholder-card">
-        <span class="badge-soft" style="margin-bottom: 10px">Issue #24</span>
-        <h2>Maquette Authentification</h2>
-        <p>Onglets Connexion & Inscription, champs email / mot de passe et CTA vert lime.</p>
-        <a class="btn-primary" href="./dashboard.html">Accéder au Dashboard</a>
-      </div>
+      <section class="card">
+        <div class="segmented" role="tablist">
+          <button id="tabLogin" class="seg-btn active" type="button">Connexion</button>
+          <button id="tabRegister" class="seg-btn" type="button">Inscription</button>
+        </div>
+
+        <form id="authForm">
+          <div id="nameField" class="field hidden">
+            <label for="fullName">Nom complet</label>
+            <input id="fullName" type="text" placeholder="Mohamed Zentar" />
+          </div>
+
+          <div class="field">
+            <label for="email">Adresse e-mail</label>
+            <input id="email" type="email" value="mohamed@fitprogress.app" required />
+          </div>
+
+          <div class="field">
+            <label for="password">Mot de passe</label>
+            <input id="password" type="password" value="••••••••••" required />
+          </div>
+
+          <button id="submitBtn" class="btn-primary" type="submit">Se connecter</button>
+        </form>
+      </section>
+
+      <p style="text-align: center; font-size: 12px; color: var(--text-muted)">
+        Authentification JWT stateless • FitProgress MVP v1
+      </p>
     </main>
+
+    <script>
+      const tabLogin = document.getElementById('tabLogin');
+      const tabRegister = document.getElementById('tabRegister');
+      const nameField = document.getElementById('nameField');
+      const submitBtn = document.getElementById('submitBtn');
+
+      tabLogin.addEventListener('click', () => {
+        tabLogin.classList.add('active');
+        tabRegister.classList.remove('active');
+        nameField.classList.add('hidden');
+        submitBtn.textContent = 'Se connecter';
+      });
+
+      tabRegister.addEventListener('click', () => {
+        tabRegister.classList.add('active');
+        tabLogin.classList.remove('active');
+        nameField.classList.remove('hidden');
+        submitBtn.textContent = 'Créer mon compte';
+      });
+
+      document.getElementById('authForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        window.location.href = './dashboard.html';
+      });
+    </script>
   </body>
 </html>
