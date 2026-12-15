@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FitProgress — Hub Maquettes UI/UX</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <style>
+      body {
+        background: radial-gradient(circle at top, #131b2b 0%, #05070b 65%);
+        min-height: 100vh;
+        display: grid;
+        grid-template-columns: 300px 1fr;
+      }
+
+      @media (max-width: 900px) {
+        body {
+          grid-template-columns: 1fr;
+        }
+        .sidebar {
+          border-right: none;
+          border-bottom: 1px solid var(--border-subtle);
+        }
+      }
+
+      .sidebar {
+        padding: 24px 20px;
+        border-right: 1px solid var(--border-subtle);
+        background: rgba(11, 15, 23, 0.9);
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .sidebar-header h1 {
+        font-size: 20px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .sidebar-header p {
+        font-size: 12px;
+        color: var(--text-secondary);
+        margin-top: 6px;
+        line-height: 1.5;
+      }
+
+      .screen-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .screen-btn {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        padding: 11px 12px;
+        border-radius: 12px;
+        border: 1px solid var(--border-subtle);
+        background: var(--bg-card);
+        color: var(--text-primary);
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        text-align: left;
+        transition: border-color 0.15s ease, background 0.15s ease;
+      }
+
+      .screen-btn:hover {
+        border-color: var(--accent-lime);
+      }
+
+      .screen-btn.active {
+        border-color: var(--accent-lime);
+        background: var(--accent-lime-soft);
+        color: var(--accent-lime);
+      }
+
+      .issue-tag {
+        font-size: 11px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        color: var(--text-secondary);
+      }
+
+      .screen-btn.active .issue-tag {
+        color: var(--accent-lime);
+      }
+
+      .stage {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 28px;
+        padding: 28px 20px;
+      }
+
+      .phone-frame {
+        width: 390px;
+        height: 844px;
+        max-width: 100%;
+        border-radius: 44px;
+        padding: 12px;
+        background: #0f141e;
+        border: 3px solid #2a3447;
+        box-shadow: 0 24px 70px rgba(0, 0, 0, 0.7);
+        position: relative;
+      }
+
+      .phone-notch {
+        position: absolute;
+        top: 18px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 112px;
+        height: 26px;
+        border-radius: 9999px;
+        background: #05070b;
+        z-index: 10;
+      }
+
+      .phone-screen {
+        width: 100%;
+        height: 100%;
+        border: none;
+        border-radius: 34px;
+        background: var(--bg-app);
+      }
+
+      .ref-panel {
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .ref-panel.visible {
+        display: flex;
+      }
+
+      .ref-panel img {
+        height: 844px;
+        max-height: 85vh;
+        border-radius: 28px;
+        border: 1px solid var(--border-subtle);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+      }
+
+      .toggle-ref {
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--border-subtle);
+        background: transparent;
+        color: var(--text-secondary);
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .toggle-ref:hover {
+        color: var(--text-primary);
+        border-color: var(--text-secondary);
+      }
+    </style>
+  </head>
+  <body>
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h1>
+          <span>FitProgress</span>
+          <span class="badge-soft">E1.5</span>
+        </h1>
+        <p>
+          Hub des maquettes interactives mobile-first (390×844). Cliquez sur un écran ou naviguez
+          directement dans la barre du bas.
+        </p>
+      </div>
+
+      <div class="screen-list" role="navigation" aria-label="Liste des maquettes">
+        <button class="screen-btn active" data-src="./screens/dashboard.html">
+          <span>Dashboard</span>
+          <span class="issue-tag">#20</span>
+        </button>
+        <button class="screen-btn" data-src="./screens/saisie.html">
+          <span>Saisie de séance</span>
+          <span class="issue-tag">#21</span>
+        </button>
+        <button class="screen-btn" data-src="./screens/planning.html">
+          <span>Planning & Exercices</span>
+          <span class="issue-tag">#22</span>
+        </button>
+        <button class="screen-btn" data-src="./screens/historique.html">
+          <span>Historique & Stats</span>
+          <span class="issue-tag">#23</span>
+        </button>
+        <button class="screen-btn" data-src="./screens/profil.html">
+          <span>Profil</span>
+          <span class="issue-tag">#24</span>
+        </button>
+        <button class="screen-btn" data-src="./screens/auth.html">
+          <span>Authentification</span>
+          <span class="issue-tag">#24</span>
+        </button>
+      </div>
+
+      <button id="toggleRef" class="toggle-ref" type="button">
+        Afficher la photo de référence côte à côte
+      </button>
+    </aside>
+
+    <main class="stage">
+      <div class="phone-frame">
+        <div class="phone-notch" aria-hidden="true"></div>
+        <iframe
+          id="phoneScreen"
+          class="phone-screen"
+          src="./screens/dashboard.html"
+          title="Prévisualisation FitProgress"
+        ></iframe>
+      </div>
+
+      <section id="refPanel" class="ref-panel" aria-label="Maquette de référence">
+        <span class="section-label">Référence visuelle</span>
+        <img src="./assets/reference-dashboard.jpg" alt="Maquette de référence FitProgress" />
+      </section>
+    </main>
+
+    <script>
+      const iframe = document.getElementById('phoneScreen');
+      const buttons = document.querySelectorAll('.screen-btn');
+      const toggleRef = document.getElementById('toggleRef');
+      const refPanel = document.getElementById('refPanel');
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          buttons.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          iframe.src = btn.dataset.src;
+        });
+      });
+
+      toggleRef.addEventListener('click', () => {
+        const isVisible = refPanel.classList.toggle('visible');
+        toggleRef.textContent = isVisible
+          ? 'Masquer la photo de référence'
+          : 'Afficher la photo de référence côte à côte';
+      });
+    </script>
+  </body>
+</html>
