@@ -5,40 +5,519 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>FitProgress — Saisie de séance</title>
     <link rel="stylesheet" href="../styles.css" />
+    <style>
+      .workout-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 8px 16px 12px;
+      }
+
+      .finish-btn {
+        padding: 8px 14px;
+        border-radius: 10px;
+        border: none;
+        background: var(--accent-lime);
+        color: var(--accent-lime-text);
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: var(--accent-lime-glow);
+      }
+
+      .session-stats-strip {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+
+      .mini-stat {
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: 12px;
+        padding: 10px;
+        text-align: center;
+      }
+
+      .mini-stat-label {
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--text-muted);
+      }
+
+      .mini-stat-val {
+        font-size: 15px;
+        font-weight: 700;
+        margin-top: 2px;
+      }
+
+      .rest-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 10px 14px;
+        border-radius: 14px;
+        background: rgba(163, 230, 53, 0.1);
+        border: 1px solid rgba(163, 230, 53, 0.35);
+      }
+
+      .rest-time {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--accent-lime);
+      }
+
+      .rest-actions {
+        display: flex;
+        gap: 6px;
+      }
+
+      .chip-btn {
+        padding: 6px 10px;
+        border-radius: 8px;
+        border: 1px solid var(--border-subtle);
+        background: var(--bg-card);
+        color: var(--text-primary);
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .chip-btn:hover {
+        border-color: var(--accent-lime);
+        color: var(--accent-lime);
+      }
+
+      .ex-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        margin-bottom: 10px;
+      }
+
+      .ex-title {
+        font-size: 15px;
+        font-weight: 700;
+      }
+
+      .ex-recall {
+        font-size: 11px;
+        color: var(--text-secondary);
+        margin-top: 2px;
+      }
+
+      .sets-grid {
+        display: grid;
+        grid-template-columns: 28px 1fr 56px 48px 44px 34px;
+        gap: 6px;
+        align-items: center;
+      }
+
+      .sets-head {
+        font-size: 10px;
+        font-weight: 600;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        padding-bottom: 6px;
+        text-align: center;
+      }
+
+      .set-row {
+        padding: 5px 0;
+        border-radius: 10px;
+        transition: background 0.15s ease;
+      }
+
+      .set-row.done {
+        background: rgba(163, 230, 53, 0.08);
+      }
+
+      .set-index {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--text-secondary);
+        text-align: center;
+      }
+
+      .set-prev {
+        font-size: 11px;
+        color: var(--text-muted);
+        text-align: center;
+      }
+
+      .set-input {
+        width: 100%;
+        padding: 6px 4px;
+        border-radius: 8px;
+        border: 1px solid var(--border-subtle);
+        background: var(--bg-app);
+        color: var(--text-primary);
+        font-size: 13px;
+        font-weight: 600;
+        text-align: center;
+      }
+
+      .set-input:focus {
+        outline: none;
+        border-color: var(--accent-lime);
+      }
+
+      .check-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 9px;
+        border: 1px solid var(--border-subtle);
+        background: var(--bg-app);
+        color: var(--text-muted);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-weight: 700;
+      }
+
+      .set-row.done .check-btn {
+        background: var(--accent-lime);
+        border-color: var(--accent-lime);
+        color: var(--accent-lime-text);
+      }
+
+      .add-set-btn {
+        width: 100%;
+        margin-top: 10px;
+        padding: 8px;
+        border-radius: 10px;
+        border: 1px dashed var(--border-subtle);
+        background: transparent;
+        color: var(--text-secondary);
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .add-set-btn:hover {
+        border-color: var(--accent-lime);
+        color: var(--accent-lime);
+      }
+
+      .outline-btn {
+        width: 100%;
+        padding: 12px;
+        border-radius: 12px;
+        border: 1px solid var(--border-subtle);
+        background: var(--bg-card);
+        color: var(--text-primary);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .outline-btn:hover {
+        border-color: var(--accent-lime);
+        color: var(--accent-lime);
+      }
+
+      .toast {
+        display: none;
+        padding: 12px 14px;
+        border-radius: 12px;
+        background: rgba(163, 230, 53, 0.16);
+        border: 1px solid var(--accent-lime);
+        color: var(--accent-lime);
+        font-size: 12px;
+        font-weight: 600;
+        text-align: center;
+      }
+
+      .toast.show {
+        display: block;
+      }
+    </style>
   </head>
   <body class="screen-body">
     <div class="status-bar">
-      <span class="tabular">18:32</span>
-      <span>5G · 98%</span>
+      <span class="tabular">18:56</span>
+      <span>5G · 96%</span>
     </div>
 
-    <header class="screen-header">
+    <header class="workout-top">
       <div>
-        <div class="brand-title">Saisie de séance</div>
-        <div class="brand-subtitle">Workout Logger</div>
+        <div class="brand-title" style="font-size: 19px">Jambes &amp; Mollets</div>
+        <div class="brand-subtitle tabular">Séance en cours • <span id="sessionClock">24:18</span></div>
       </div>
-      <span class="badge-lime tabular">00:00</span>
+      <button id="finishBtn" class="finish-btn" type="button">Terminer</button>
     </header>
 
     <main class="screen-content">
-      <div class="placeholder-card">
-        <span class="badge-soft" style="margin-bottom: 10px">Issue #21</span>
-        <h2>Maquette Workout Logger</h2>
-        <p>
-          Chrono de séance, timer de repos interactif, séries éditables (poids, reps, RPE,
-          validation) et rappel de la séance précédente.
-        </p>
+      <div id="finishToast" class="toast">
+        Séance enregistrée ! Redirection vers l'historique...
       </div>
+
+      <!-- Live KPIs -->
+      <section class="session-stats-strip" aria-label="Résumé séance en cours">
+        <div class="mini-stat">
+          <div class="mini-stat-label">Volume</div>
+          <div id="liveVolume" class="mini-stat-val tabular">2 600 kg</div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-stat-label">Séries</div>
+          <div id="liveSets" class="mini-stat-val tabular" style="color: var(--accent-lime)">3 / 6</div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-stat-label">PR détecté</div>
+          <div class="mini-stat-val tabular">110 kg</div>
+        </div>
+      </section>
+
+      <!-- Timer de repos -->
+      <section class="rest-bar" aria-label="Timer de repos">
+        <div>
+          <div class="section-label" style="color: var(--accent-lime)">Repos</div>
+          <div id="restClock" class="rest-time tabular">01:30</div>
+        </div>
+        <div class="rest-actions">
+          <button id="addRestBtn" class="chip-btn" type="button">+30s</button>
+          <button id="skipRestBtn" class="chip-btn" type="button">Passer</button>
+        </div>
+      </section>
+
+      <!-- Exercice 1 : Squat Barre -->
+      <section class="card" data-exercise="squat">
+        <div class="ex-header">
+          <div>
+            <div class="ex-title">Squat Barre</div>
+            <div class="ex-recall tabular">Dernière : 100 kg × 8 • Objectif : 4 × 8</div>
+          </div>
+          <span class="badge-soft">PR</span>
+        </div>
+
+        <div class="sets-grid sets-head">
+          <span>#</span>
+          <span>Préc.</span>
+          <span>kg</span>
+          <span>Reps</span>
+          <span>RPE</span>
+          <span>OK</span>
+        </div>
+
+        <div class="set-list" style="display: flex; flex-direction: column; gap: 4px">
+          <div class="sets-grid set-row done">
+            <span class="set-index tabular">1</span>
+            <span class="set-prev tabular">90×8</span>
+            <input class="set-input tabular" type="number" value="95" aria-label="Poids série 1" />
+            <input class="set-input tabular" type="number" value="8" aria-label="Reps série 1" />
+            <input class="set-input tabular" type="number" value="7" aria-label="RPE série 1" />
+            <button class="check-btn" type="button" aria-label="Valider série 1">✓</button>
+          </div>
+          <div class="sets-grid set-row done">
+            <span class="set-index tabular">2</span>
+            <span class="set-prev tabular">100×8</span>
+            <input class="set-input tabular" type="number" value="105" aria-label="Poids série 2" />
+            <input class="set-input tabular" type="number" value="8" aria-label="Reps série 2" />
+            <input class="set-input tabular" type="number" value="8" aria-label="RPE série 2" />
+            <button class="check-btn" type="button" aria-label="Valider série 2">✓</button>
+          </div>
+          <div class="sets-grid set-row done">
+            <span class="set-index tabular">3</span>
+            <span class="set-prev tabular">100×8</span>
+            <input class="set-input tabular" type="number" value="110" aria-label="Poids série 3" />
+            <input class="set-input tabular" type="number" value="6" aria-label="Reps série 3" />
+            <input class="set-input tabular" type="number" value="9" aria-label="RPE série 3" />
+            <button class="check-btn" type="button" aria-label="Valider série 3">✓</button>
+          </div>
+          <div class="sets-grid set-row">
+            <span class="set-index tabular">4</span>
+            <span class="set-prev tabular">100×7</span>
+            <input class="set-input tabular" type="number" value="110" aria-label="Poids série 4" />
+            <input class="set-input tabular" type="number" value="6" aria-label="Reps série 4" />
+            <input class="set-input tabular" type="number" value="9" aria-label="RPE série 4" />
+            <button class="check-btn" type="button" aria-label="Valider série 4">✓</button>
+          </div>
+        </div>
+
+        <button class="add-set-btn" type="button">+ Ajouter une série</button>
+      </section>
+
+      <!-- Exercice 2 : Presse à cuisses -->
+      <section class="card" data-exercise="legpress">
+        <div class="ex-header">
+          <div>
+            <div class="ex-title">Presse à cuisses</div>
+            <div class="ex-recall tabular">Dernière : 160 kg × 12 • Objectif : 3 × 12</div>
+          </div>
+        </div>
+
+        <div class="sets-grid sets-head">
+          <span>#</span>
+          <span>Préc.</span>
+          <span>kg</span>
+          <span>Reps</span>
+          <span>RPE</span>
+          <span>OK</span>
+        </div>
+
+        <div class="set-list" style="display: flex; flex-direction: column; gap: 4px">
+          <div class="sets-grid set-row">
+            <span class="set-index tabular">1</span>
+            <span class="set-prev tabular">160×12</span>
+            <input class="set-input tabular" type="number" value="170" aria-label="Poids série 1" />
+            <input class="set-input tabular" type="number" value="12" aria-label="Reps série 1" />
+            <input class="set-input tabular" type="number" value="8" aria-label="RPE série 1" />
+            <button class="check-btn" type="button" aria-label="Valider série 1">✓</button>
+          </div>
+          <div class="sets-grid set-row">
+            <span class="set-index tabular">2</span>
+            <span class="set-prev tabular">160×12</span>
+            <input class="set-input tabular" type="number" value="170" aria-label="Poids série 2" />
+            <input class="set-input tabular" type="number" value="12" aria-label="Reps série 2" />
+            <input class="set-input tabular" type="number" value="8" aria-label="RPE série 2" />
+            <button class="check-btn" type="button" aria-label="Valider série 2">✓</button>
+          </div>
+        </div>
+
+        <button class="add-set-btn" type="button">+ Ajouter une série</button>
+      </section>
+
+      <a class="outline-btn" href="./planning.html" style="text-align: center; text-decoration: none; display: block">
+        + Ajouter un exercice depuis le catalogue
+      </a>
     </main>
 
     <nav class="bottom-nav" aria-label="Navigation principale">
-      <a class="nav-item" href="./dashboard.html"><span>◎</span><span>Dashboard</span></a>
-      <a class="nav-item" href="./planning.html"><span>▦</span><span>Planning</span></a>
-      <a class="nav-item nav-item-center active" href="./saisie.html">
-        <span class="nav-center-pill">🏋</span><span>Saisie</span>
+      <a class="nav-item" href="./dashboard.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 14l4-4" />
+          <path d="M3.34 19a10 10 0 1 1 17.32 0" />
+        </svg>
+        <span>Dashboard</span>
       </a>
-      <a class="nav-item" href="./historique.html"><span>↺</span><span>Historique</span></a>
-      <a class="nav-item" href="./profil.html"><span>☺</span><span>Profil</span></a>
+      <a class="nav-item" href="./planning.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2" />
+          <line x1="16" y1="2" x2="16" y2="6" />
+          <line x1="8" y1="2" x2="8" y2="6" />
+          <line x1="3" y1="10" x2="21" y2="10" />
+        </svg>
+        <span>Planning</span>
+      </a>
+      <a class="nav-item nav-item-center active" href="./saisie.html">
+        <span class="nav-center-pill">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 5v14" />
+            <path d="M18 5v14" />
+            <path d="M2 9v6" />
+            <path d="M22 9v6" />
+            <path d="M6 12h12" />
+          </svg>
+        </span>
+        <span>Saisie</span>
+      </a>
+      <a class="nav-item" href="./historique.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+          <path d="M3 3v5h5" />
+          <path d="M12 7v5l3 2" />
+        </svg>
+        <span>Historique</span>
+      </a>
+      <a class="nav-item" href="./profil.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21a8 8 0 1 0-16 0" />
+          <circle cx="12" cy="8" r="4" />
+        </svg>
+        <span>Profil</span>
+      </a>
     </nav>
+
+    <script>
+      let restSeconds = 90;
+      const restClock = document.getElementById('restClock');
+
+      function formatTime(sec) {
+        const m = String(Math.floor(sec / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        return `${m}:${s}`;
+      }
+
+      setInterval(() => {
+        if (restSeconds > 0) {
+          restSeconds -= 1;
+          restClock.textContent = formatTime(restSeconds);
+        }
+      }, 1000);
+
+      document.getElementById('addRestBtn').addEventListener('click', () => {
+        restSeconds += 30;
+        restClock.textContent = formatTime(restSeconds);
+      });
+
+      document.getElementById('skipRestBtn').addEventListener('click', () => {
+        restSeconds = 0;
+        restClock.textContent = '00:00';
+      });
+
+      function recalc() {
+        const rows = document.querySelectorAll('.set-row');
+        let doneCount = 0;
+        let volume = 0;
+        rows.forEach((row) => {
+          if (row.classList.contains('done')) {
+            doneCount += 1;
+            const inputs = row.querySelectorAll('.set-input');
+            const kg = Number(inputs[0].value) || 0;
+            const reps = Number(inputs[1].value) || 0;
+            volume += kg * reps;
+          }
+        });
+        document.getElementById('liveVolume').textContent = `${volume.toLocaleString('fr-FR')} kg`;
+        document.getElementById('liveSets').textContent = `${doneCount} / ${rows.length}`;
+      }
+
+      function bindRow(row) {
+        row.querySelector('.check-btn').addEventListener('click', () => {
+          const isDone = row.classList.toggle('done');
+          if (isDone) {
+            restSeconds = 90;
+            restClock.textContent = formatTime(restSeconds);
+          }
+          recalc();
+        });
+        row.querySelectorAll('.set-input').forEach((inp) => inp.addEventListener('input', recalc));
+      }
+
+      document.querySelectorAll('.set-row').forEach(bindRow);
+
+      document.querySelectorAll('.add-set-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const list = btn.previousElementSibling;
+          const idx = list.children.length + 1;
+          const row = document.createElement('div');
+          row.className = 'sets-grid set-row';
+          row.innerHTML = `
+            <span class="set-index tabular">${idx}</span>
+            <span class="set-prev tabular">—</span>
+            <input class="set-input tabular" type="number" value="100" />
+            <input class="set-input tabular" type="number" value="8" />
+            <input class="set-input tabular" type="number" value="8" />
+            <button class="check-btn" type="button">✓</button>
+          `;
+          list.appendChild(row);
+          bindRow(row);
+          recalc();
+        });
+      });
+
+      document.getElementById('finishBtn').addEventListener('click', () => {
+        document.getElementById('finishToast').classList.add('show');
+        setTimeout(() => {
+          window.location.href = './historique.html';
+        }, 900);
+      });
+
+      recalc();
+    </script>
   </body>
 </html>
