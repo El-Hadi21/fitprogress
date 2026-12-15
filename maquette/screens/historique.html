@@ -3,8 +3,130 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>FitProgress — Historique & Statistiques</title>
+    <title>FitProgress — Historique &amp; Statistiques</title>
     <link rel="stylesheet" href="../styles.css" />
+    <style>
+      .segmented {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        padding: 4px;
+        border-radius: 12px;
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+      }
+
+      .seg-btn {
+        padding: 9px 10px;
+        border-radius: 9px;
+        border: none;
+        background: transparent;
+        color: var(--text-secondary);
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .seg-btn.active {
+        background: var(--accent-lime);
+        color: var(--accent-lime-text);
+      }
+
+      .summary-strip {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+
+      .summary-box {
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: 12px;
+        padding: 10px;
+        text-align: center;
+      }
+
+      .summary-val {
+        font-size: 16px;
+        font-weight: 700;
+      }
+
+      .summary-lbl {
+        font-size: 10px;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        margin-top: 2px;
+      }
+
+      .history-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+      }
+
+      .history-head {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 14px 16px;
+        background: transparent;
+        border: none;
+        color: inherit;
+        text-align: left;
+        cursor: pointer;
+      }
+
+      .history-detail {
+        display: none;
+        border-top: 1px solid var(--border-subtle);
+        padding: 12px 16px;
+        background: rgba(11, 15, 23, 0.45);
+        font-size: 12px;
+      }
+
+      .history-card.open .history-detail {
+        display: block;
+      }
+
+      .detail-line {
+        display: flex;
+        justify-content: space-between;
+        padding: 5px 0;
+        border-bottom: 1px solid rgba(36, 45, 61, 0.5);
+      }
+
+      .detail-line:last-child {
+        border-bottom: none;
+      }
+
+      .select-input {
+        width: 100%;
+        padding: 11px 14px;
+        border-radius: 12px;
+        border: 1px solid var(--border-subtle);
+        background: var(--bg-card);
+        color: var(--text-primary);
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .pr-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 14px;
+        border-radius: 14px;
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+      }
+
+      .hidden {
+        display: none !important;
+      }
+    </style>
   </head>
   <body class="screen-body">
     <div class="status-bar">
@@ -15,30 +137,274 @@
     <header class="screen-header">
       <div>
         <div class="brand-title">Historique</div>
-        <div class="brand-subtitle">Séances passées & Progression</div>
+        <div class="brand-subtitle">Séances passées &amp; Records personnels</div>
       </div>
       <a class="avatar-ring" href="./profil.html" aria-label="Profil">MZ</a>
     </header>
 
     <main class="screen-content">
-      <div class="placeholder-card">
-        <span class="badge-soft" style="margin-bottom: 10px">Issue #23</span>
-        <h2>Maquette Historique & Stats</h2>
-        <p>
-          Liste chronologique des séances, détail des séries, courbes d'évolution par exercice (1RM,
-          volume) et records personnels (PR).
-        </p>
+      <div class="segmented" role="tablist">
+        <button id="tabHistory" class="seg-btn active" type="button" role="tab">Séances</button>
+        <button id="tabStats" class="seg-btn" type="button" role="tab">Stats &amp; PR</button>
+      </div>
+
+      <!-- Vue Séances -->
+      <div id="viewHistory" style="display: flex; flex-direction: column; gap: 12px">
+        <section class="summary-strip">
+          <div class="summary-box">
+            <div class="summary-val tabular">14</div>
+            <div class="summary-lbl">Séances</div>
+          </div>
+          <div class="summary-box">
+            <div class="summary-val tabular">54.8 t</div>
+            <div class="summary-lbl">Volume mois</div>
+          </div>
+          <div class="summary-box">
+            <div class="summary-val tabular" style="color: var(--accent-lime)">4 PR</div>
+            <div class="summary-lbl">Records</div>
+          </div>
+        </section>
+
+        <article class="history-card open">
+          <button class="history-head" type="button">
+            <div>
+              <div style="font-size: 14px; font-weight: 600">Hier • Push (Pectoraux &amp; Triceps)</div>
+              <div style="font-size: 12px; color: var(--text-secondary); margin-top: 3px" class="tabular">
+                4 120 kg • 24 séries • 58 min
+              </div>
+            </div>
+            <span class="badge-soft">1 PR</span>
+          </button>
+          <div class="history-detail tabular">
+            <div class="detail-line">
+              <span>Développé couché</span>
+              <span style="color: var(--accent-lime)">85 kg × 6 (PR)</span>
+            </div>
+            <div class="detail-line">
+              <span>Incliné haltères</span>
+              <span>30 kg × 10</span>
+            </div>
+            <div class="detail-line">
+              <span>Dips lestés</span>
+              <span>+15 kg × 10</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="history-card">
+          <button class="history-head" type="button">
+            <div>
+              <div style="font-size: 14px; font-weight: 600">27/12 • Jambes &amp; Mollets</div>
+              <div style="font-size: 12px; color: var(--text-secondary); margin-top: 3px" class="tabular">
+                4 250 kg • 18 séries • 62 min
+              </div>
+            </div>
+            <span class="badge-soft">PR</span>
+          </button>
+          <div class="history-detail tabular">
+            <div class="detail-line">
+              <span>Squat Barre</span>
+              <span style="color: var(--accent-lime)">110 kg × 6 (PR)</span>
+            </div>
+            <div class="detail-line">
+              <span>Presse à cuisses</span>
+              <span>160 kg × 12</span>
+            </div>
+            <div class="detail-line">
+              <span>Extensions Mollets</span>
+              <span>80 kg × 15</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="history-card">
+          <button class="history-head" type="button">
+            <div>
+              <div style="font-size: 14px; font-weight: 600">24/12 • Pull (Dos &amp; Biceps)</div>
+              <div style="font-size: 12px; color: var(--text-secondary); margin-top: 3px" class="tabular">
+                3 890 kg • 20 séries • 52 min
+              </div>
+            </div>
+          </button>
+          <div class="history-detail tabular">
+            <div class="detail-line">
+              <span>Tractions lestées</span>
+              <span>+12.5 kg × 8</span>
+            </div>
+            <div class="detail-line">
+              <span>Rowing barre</span>
+              <span>75 kg × 10</span>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Vue Stats & PR -->
+      <div id="viewStats" class="hidden" style="display: flex; flex-direction: column; gap: 12px">
+        <select id="exerciseSelect" class="select-input" aria-label="Choisir un exercice">
+          <option value="squat">Squat Barre</option>
+          <option value="bench">Développé couché</option>
+          <option value="pullup">Tractions lestées</option>
+        </select>
+
+        <section class="summary-strip">
+          <div class="summary-box">
+            <div id="statMax" class="summary-val tabular" style="color: var(--accent-lime)">110 kg</div>
+            <div class="summary-lbl">Charge Max</div>
+          </div>
+          <div class="summary-box">
+            <div id="stat1rm" class="summary-val tabular">128 kg</div>
+            <div class="summary-lbl">1RM estimé</div>
+          </div>
+          <div class="summary-box">
+            <div id="statDelta" class="summary-val tabular" style="color: var(--accent-lime)">+10%</div>
+            <div class="summary-lbl">Sur 30 jours</div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px">
+            <div>
+              <div id="chartTitle" style="font-size: 14px; font-weight: 600">Évolution — Squat Barre</div>
+              <div style="font-size: 11px; color: var(--text-secondary)">Charge maximale (kg)</div>
+            </div>
+            <span class="badge-soft">PR récent</span>
+          </div>
+          <svg viewBox="0 0 320 110" width="100%" height="110">
+            <defs>
+              <linearGradient id="statArea" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#A3E635" stop-opacity="0.35" />
+                <stop offset="100%" stop-color="#A3E635" stop-opacity="0.02" />
+              </linearGradient>
+            </defs>
+            <g stroke="#242D3D" stroke-width="1" stroke-dasharray="3 3">
+              <line x1="0" y1="25" x2="320" y2="25" />
+              <line x1="0" y1="58" x2="320" y2="58" />
+              <line x1="0" y1="90" x2="320" y2="90" />
+            </g>
+            <path id="statAreaPath" d="M 10 85 L 110 68 L 210 46 L 310 20 L 310 102 L 10 102 Z" fill="url(#statArea)" />
+            <path id="statLinePath" d="M 10 85 L 110 68 L 210 46 L 310 20" fill="none" stroke="#A3E635" stroke-width="3" stroke-linecap="round" />
+            <circle cx="10" cy="85" r="4" fill="#A3E635" />
+            <circle cx="110" cy="68" r="4" fill="#A3E635" />
+            <circle cx="210" cy="46" r="4" fill="#A3E635" />
+            <circle cx="310" cy="20" r="5" fill="#A3E635" stroke="#0B0F17" stroke-width="2" />
+          </svg>
+        </section>
+
+        <section style="display: flex; flex-direction: column; gap: 8px">
+          <div class="section-label">Records Personnels (PR)</div>
+          <div class="pr-row">
+            <div>
+              <div style="font-size: 14px; font-weight: 600">Squat Barre</div>
+              <div style="font-size: 11px; color: var(--text-secondary)">27/12 • 6 répétitions</div>
+            </div>
+            <span class="badge-lime tabular">110 kg</span>
+          </div>
+          <div class="pr-row">
+            <div>
+              <div style="font-size: 14px; font-weight: 600">Développé couché</div>
+              <div style="font-size: 11px; color: var(--text-secondary)">02/01 • 6 répétitions</div>
+            </div>
+            <span class="badge-lime tabular">85 kg</span>
+          </div>
+          <div class="pr-row">
+            <div>
+              <div style="font-size: 14px; font-weight: 600">Presse à cuisses</div>
+              <div style="font-size: 11px; color: var(--text-secondary)">20/12 • 12 répétitions</div>
+            </div>
+            <span class="badge-soft tabular">170 kg</span>
+          </div>
+        </section>
       </div>
     </main>
 
     <nav class="bottom-nav" aria-label="Navigation principale">
-      <a class="nav-item" href="./dashboard.html"><span>◎</span><span>Dashboard</span></a>
-      <a class="nav-item" href="./planning.html"><span>▦</span><span>Planning</span></a>
-      <a class="nav-item nav-item-center" href="./saisie.html">
-        <span class="nav-center-pill">🏋</span><span>Saisie</span>
+      <a class="nav-item" href="./dashboard.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 14l4-4" />
+          <path d="M3.34 19a10 10 0 1 1 17.32 0" />
+        </svg>
+        <span>Dashboard</span>
       </a>
-      <a class="nav-item active" href="./historique.html"><span>↺</span><span>Historique</span></a>
-      <a class="nav-item" href="./profil.html"><span>☺</span><span>Profil</span></a>
+      <a class="nav-item" href="./planning.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2" />
+          <line x1="16" y1="2" x2="16" y2="6" />
+          <line x1="8" y1="2" x2="8" y2="6" />
+          <line x1="3" y1="10" x2="21" y2="10" />
+        </svg>
+        <span>Planning</span>
+      </a>
+      <a class="nav-item nav-item-center" href="./saisie.html">
+        <span class="nav-center-pill">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 5v14" />
+            <path d="M18 5v14" />
+            <path d="M2 9v6" />
+            <path d="M22 9v6" />
+            <path d="M6 12h12" />
+          </svg>
+        </span>
+        <span>Saisie</span>
+      </a>
+      <a class="nav-item active" href="./historique.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+          <path d="M3 3v5h5" />
+          <path d="M12 7v5l3 2" />
+        </svg>
+        <span>Historique</span>
+      </a>
+      <a class="nav-item" href="./profil.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21a8 8 0 1 0-16 0" />
+          <circle cx="12" cy="8" r="4" />
+        </svg>
+        <span>Profil</span>
+      </a>
     </nav>
+
+    <script>
+      const tabHistory = document.getElementById('tabHistory');
+      const tabStats = document.getElementById('tabStats');
+      const viewHistory = document.getElementById('viewHistory');
+      const viewStats = document.getElementById('viewStats');
+
+      tabHistory.addEventListener('click', () => {
+        tabHistory.classList.add('active');
+        tabStats.classList.remove('active');
+        viewHistory.classList.remove('hidden');
+        viewStats.classList.add('hidden');
+      });
+
+      tabStats.addEventListener('click', () => {
+        tabStats.classList.add('active');
+        tabHistory.classList.remove('active');
+        viewStats.classList.remove('hidden');
+        viewHistory.classList.add('hidden');
+      });
+
+      document.querySelectorAll('.history-head').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          btn.parentElement.classList.toggle('open');
+        });
+      });
+
+      const statsData = {
+        squat: { title: 'Évolution — Squat Barre', max: '110 kg', rm: '128 kg', delta: '+10%', line: 'M 10 85 L 110 68 L 210 46 L 310 20' },
+        bench: { title: 'Évolution — Développé couché', max: '85 kg', rm: '99 kg', delta: '+6.2%', line: 'M 10 78 L 110 70 L 210 54 L 310 30' },
+        pullup: { title: 'Évolution — Tractions lestées', max: '+15 kg', rm: '+22 kg', delta: '+15%', line: 'M 10 88 L 110 64 L 210 50 L 310 24' },
+      };
+
+      document.getElementById('exerciseSelect').addEventListener('change', (e) => {
+        const d = statsData[e.target.value];
+        document.getElementById('chartTitle').textContent = d.title;
+        document.getElementById('statMax').textContent = d.max;
+        document.getElementById('stat1rm').textContent = d.rm;
+        document.getElementById('statDelta').textContent = d.delta;
+        document.getElementById('statLinePath').setAttribute('d', d.line);
+        document.getElementById('statAreaPath').setAttribute('d', `${d.line} L 310 102 L 10 102 Z`);
+      });
+    </script>
   </body>
 </html>
