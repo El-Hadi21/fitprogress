@@ -3,8 +3,153 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>FitProgress — Planning & Exercices</title>
+    <title>FitProgress — Planning &amp; Exercices</title>
     <link rel="stylesheet" href="../styles.css" />
+    <style>
+      .segmented {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        padding: 4px;
+        border-radius: 12px;
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+      }
+
+      .seg-btn {
+        padding: 9px 10px;
+        border-radius: 9px;
+        border: none;
+        background: transparent;
+        color: var(--text-secondary);
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .seg-btn.active {
+        background: var(--accent-lime);
+        color: var(--accent-lime-text);
+      }
+
+      .week-strip {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 6px;
+      }
+
+      .day-pill {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        padding: 8px 4px;
+        border-radius: 12px;
+        border: 1px solid var(--border-subtle);
+        background: var(--bg-card);
+        color: var(--text-secondary);
+        font-size: 11px;
+        cursor: pointer;
+      }
+
+      .day-pill strong {
+        font-size: 14px;
+        color: var(--text-primary);
+      }
+
+      .day-pill.active {
+        border-color: var(--accent-lime);
+        background: var(--accent-lime-soft);
+      }
+
+      .day-pill.active strong {
+        color: var(--accent-lime);
+      }
+
+      .day-dot {
+        width: 5px;
+        height: 5px;
+        border-radius: 9999px;
+        background: var(--accent-lime);
+      }
+
+      .routine-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        padding: 14px 16px;
+      }
+
+      .routine-title {
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .routine-meta {
+        font-size: 12px;
+        color: var(--text-secondary);
+        margin-top: 3px;
+      }
+
+      .search-input {
+        width: 100%;
+        padding: 11px 14px;
+        border-radius: 12px;
+        border: 1px solid var(--border-subtle);
+        background: var(--bg-card);
+        color: var(--text-primary);
+        font-size: 13px;
+      }
+
+      .search-input:focus {
+        outline: none;
+        border-color: var(--accent-lime);
+      }
+
+      .filter-row {
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        padding-bottom: 2px;
+      }
+
+      .filter-pill {
+        white-space: nowrap;
+        padding: 6px 12px;
+        border-radius: 9999px;
+        border: 1px solid var(--border-subtle);
+        background: var(--bg-card);
+        color: var(--text-secondary);
+        font-size: 12px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+
+      .filter-pill.active {
+        border-color: var(--accent-lime);
+        background: var(--accent-lime-soft);
+        color: var(--accent-lime);
+        font-weight: 600;
+      }
+
+      .ex-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 14px;
+        border-radius: 14px;
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+      }
+
+      .hidden {
+        display: none !important;
+      }
+    </style>
   </head>
   <body class="screen-body">
     <div class="status-bar">
@@ -15,30 +160,272 @@
     <header class="screen-header">
       <div>
         <div class="brand-title">Planning</div>
-        <div class="brand-subtitle">Routines & Catalogue d'exercices</div>
+        <div class="brand-subtitle">Semaine &amp; Catalogue d'exercices</div>
       </div>
       <a class="avatar-ring" href="./profil.html" aria-label="Profil">MZ</a>
     </header>
 
     <main class="screen-content">
-      <div class="placeholder-card">
-        <span class="badge-soft" style="margin-bottom: 10px">Issue #22</span>
-        <h2>Maquette Planning & Catalogue</h2>
-        <p>
-          Semaine d'entraînement, séances types (Push/Pull/Legs, Jambes & Mollets) et catalogue
-          d'exercices filtrable.
-        </p>
+      <div class="segmented" role="tablist">
+        <button id="tabPlanning" class="seg-btn active" type="button" role="tab">Planning</button>
+        <button id="tabCatalogue" class="seg-btn" type="button" role="tab">Exercices</button>
+      </div>
+
+      <!-- Vue Planning -->
+      <div id="viewPlanning" style="display: flex; flex-direction: column; gap: 14px">
+        <section class="week-strip" aria-label="Jours de la semaine">
+          <button class="day-pill" data-day="lun"><span>Lun</span><strong class="tabular">2</strong><span class="day-dot"></span></button>
+          <button class="day-pill active" data-day="mar"><span>Mar</span><strong class="tabular">3</strong><span class="day-dot"></span></button>
+          <button class="day-pill" data-day="mer"><span>Mer</span><strong class="tabular">4</strong></button>
+          <button class="day-pill" data-day="jeu"><span>Jeu</span><strong class="tabular">5</strong><span class="day-dot"></span></button>
+          <button class="day-pill" data-day="ven"><span>Ven</span><strong class="tabular">6</strong></button>
+          <button class="day-pill" data-day="sam"><span>Sam</span><strong class="tabular">7</strong><span class="day-dot"></span></button>
+          <button class="day-pill" data-day="dim"><span>Dim</span><strong class="tabular">8</strong></button>
+        </section>
+
+        <section id="dayDetail" class="card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px">
+            <span class="badge-lime">MARDI • 18:30</span>
+            <span class="badge-soft">4 exercices</span>
+          </div>
+          <h2 style="font-size: 18px; margin-bottom: 4px">Jambes &amp; Mollets</h2>
+          <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 14px">
+            Squat Barre • Presse à cuisses • Leg Curl • Extensions Mollets
+          </p>
+          <a class="btn-primary" href="./saisie.html">▶ LANCER CETTE SÉANCE</a>
+        </section>
+
+        <section style="display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; align-items: center; justify-content: space-between">
+            <span class="section-label">Mes routines types</span>
+            <span class="badge-soft">+ Nouvelle</span>
+          </div>
+
+          <article class="routine-card">
+            <div>
+              <div class="routine-title">Push (Pectoraux &amp; Triceps)</div>
+              <div class="routine-meta">5 exercices • ~55 min • Lun, Jeu</div>
+            </div>
+            <a class="badge-soft" href="./saisie.html" style="text-decoration: none">Lancer</a>
+          </article>
+
+          <article class="routine-card">
+            <div>
+              <div class="routine-title">Pull (Dos &amp; Biceps)</div>
+              <div class="routine-meta">5 exercices • ~50 min • Sam</div>
+            </div>
+            <a class="badge-soft" href="./saisie.html" style="text-decoration: none">Lancer</a>
+          </article>
+
+          <article class="routine-card">
+            <div>
+              <div class="routine-title">Jambes &amp; Mollets</div>
+              <div class="routine-meta">4 exercices • ~60 min • Mar</div>
+            </div>
+            <a class="badge-soft" href="./saisie.html" style="text-decoration: none">Lancer</a>
+          </article>
+        </section>
+      </div>
+
+      <!-- Vue Catalogue -->
+      <div id="viewCatalogue" class="hidden" style="display: flex; flex-direction: column; gap: 12px">
+        <input
+          id="searchInput"
+          class="search-input"
+          type="search"
+          placeholder="Rechercher un exercice (ex. Squat, Développé...)"
+          aria-label="Rechercher un exercice"
+        />
+
+        <div class="filter-row" id="filterRow">
+          <button class="filter-pill active" data-muscle="Tous" type="button">Tous</button>
+          <button class="filter-pill" data-muscle="Jambes" type="button">Jambes</button>
+          <button class="filter-pill" data-muscle="Pectoraux" type="button">Pectoraux</button>
+          <button class="filter-pill" data-muscle="Dos" type="button">Dos</button>
+          <button class="filter-pill" data-muscle="Épaules" type="button">Épaules</button>
+        </div>
+
+        <div id="exerciseList" style="display: flex; flex-direction: column; gap: 8px"></div>
+
+        <form id="customExForm" class="card" style="display: flex; flex-direction: column; gap: 10px">
+          <div class="section-label">Créer un exercice personnalisé</div>
+          <input id="customName" class="search-input" type="text" placeholder="Nom (ex. Hip Thrust)" required />
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px">
+            <select id="customMuscle" class="search-input">
+              <option value="Jambes">Jambes</option>
+              <option value="Pectoraux">Pectoraux</option>
+              <option value="Dos">Dos</option>
+              <option value="Épaules">Épaules</option>
+            </select>
+            <select id="customEquip" class="search-input">
+              <option value="Barre">Barre</option>
+              <option value="Haltères">Haltères</option>
+              <option value="Machine">Machine</option>
+              <option value="Poids du corps">Poids du corps</option>
+            </select>
+          </div>
+          <button class="btn-primary" type="submit">+ Ajouter au catalogue</button>
+        </form>
       </div>
     </main>
 
     <nav class="bottom-nav" aria-label="Navigation principale">
-      <a class="nav-item" href="./dashboard.html"><span>◎</span><span>Dashboard</span></a>
-      <a class="nav-item active" href="./planning.html"><span>▦</span><span>Planning</span></a>
-      <a class="nav-item nav-item-center" href="./saisie.html">
-        <span class="nav-center-pill">🏋</span><span>Saisie</span>
+      <a class="nav-item" href="./dashboard.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 14l4-4" />
+          <path d="M3.34 19a10 10 0 1 1 17.32 0" />
+        </svg>
+        <span>Dashboard</span>
       </a>
-      <a class="nav-item" href="./historique.html"><span>↺</span><span>Historique</span></a>
-      <a class="nav-item" href="./profil.html"><span>☺</span><span>Profil</span></a>
+      <a class="nav-item active" href="./planning.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2" />
+          <line x1="16" y1="2" x2="16" y2="6" />
+          <line x1="8" y1="2" x2="8" y2="6" />
+          <line x1="3" y1="10" x2="21" y2="10" />
+        </svg>
+        <span>Planning</span>
+      </a>
+      <a class="nav-item nav-item-center" href="./saisie.html">
+        <span class="nav-center-pill">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 5v14" />
+            <path d="M18 5v14" />
+            <path d="M2 9v6" />
+            <path d="M22 9v6" />
+            <path d="M6 12h12" />
+          </svg>
+        </span>
+        <span>Saisie</span>
+      </a>
+      <a class="nav-item" href="./historique.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+          <path d="M3 3v5h5" />
+          <path d="M12 7v5l3 2" />
+        </svg>
+        <span>Historique</span>
+      </a>
+      <a class="nav-item" href="./profil.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21a8 8 0 1 0-16 0" />
+          <circle cx="12" cy="8" r="4" />
+        </svg>
+        <span>Profil</span>
+      </a>
     </nav>
+
+    <script>
+      const tabPlanning = document.getElementById('tabPlanning');
+      const tabCatalogue = document.getElementById('tabCatalogue');
+      const viewPlanning = document.getElementById('viewPlanning');
+      const viewCatalogue = document.getElementById('viewCatalogue');
+
+      tabPlanning.addEventListener('click', () => {
+        tabPlanning.classList.add('active');
+        tabCatalogue.classList.remove('active');
+        viewPlanning.classList.remove('hidden');
+        viewCatalogue.classList.add('hidden');
+      });
+
+      tabCatalogue.addEventListener('click', () => {
+        tabCatalogue.classList.add('active');
+        tabPlanning.classList.remove('active');
+        viewCatalogue.classList.remove('hidden');
+        viewPlanning.classList.add('hidden');
+      });
+
+      const daySchedule = {
+        lun: { badge: 'LUNDI • 18:00', count: '5 exercices', title: 'Push (Pectoraux & Triceps)', desc: 'Développé couché • Incliné haltères • Dips • Écartés • Barre au front' },
+        mar: { badge: 'MARDI • 18:30', count: '4 exercices', title: 'Jambes & Mollets', desc: 'Squat Barre • Presse à cuisses • Leg Curl • Extensions Mollets' },
+        mer: { badge: 'MERCREDI', count: 'Repos', title: 'Jour de récupération', desc: 'Mobilité, marche active et récupération musculaire.' },
+        jeu: { badge: 'JEUDI • 18:30', count: '5 exercices', title: 'Push (Force)', desc: 'Développé couché • Développé militaire • Dips lestés' },
+        ven: { badge: 'VENDREDI', count: 'Repos', title: 'Jour de récupération', desc: 'Étirements et récupération.' },
+        sam: { badge: 'SAMEDI • 10:30', count: '5 exercices', title: 'Pull (Dos & Biceps)', desc: 'Tractions lestées • Rowing barre • Tirage vertical • Curl barre' },
+        dim: { badge: 'DIMANCHE', count: 'Repos', title: 'Jour de repos', desc: 'Aucune séance planifiée.' },
+      };
+
+      document.querySelectorAll('.day-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.day-pill').forEach((d) => d.classList.remove('active'));
+          btn.classList.add('active');
+          const info = daySchedule[btn.dataset.day];
+          document.getElementById('dayDetail').innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+              <span class="badge-lime">${info.badge}</span>
+              <span class="badge-soft">${info.count}</span>
+            </div>
+            <h2 style="font-size:18px;margin-bottom:4px">${info.title}</h2>
+            <p style="font-size:12px;color:var(--text-secondary);margin-bottom:14px">${info.desc}</p>
+            <a class="btn-primary" href="./saisie.html">▶ LANCER CETTE SÉANCE</a>
+          `;
+        });
+      });
+
+      const exercises = [
+        { name: 'Squat Barre', muscle: 'Jambes', equip: 'Barre', custom: false },
+        { name: 'Presse à cuisses', muscle: 'Jambes', equip: 'Machine', custom: false },
+        { name: 'Développé couché', muscle: 'Pectoraux', equip: 'Barre', custom: false },
+        { name: 'Tractions lestées', muscle: 'Dos', equip: 'Poids du corps', custom: false },
+        { name: 'Rowing barre', muscle: 'Dos', equip: 'Barre', custom: false },
+        { name: 'Développé militaire', muscle: 'Épaules', equip: 'Haltères', custom: false },
+        { name: 'Bulgarian Split Squat', muscle: 'Jambes', equip: 'Haltères', custom: true },
+      ];
+
+      let activeMuscle = 'Tous';
+      let query = '';
+
+      function renderExercises() {
+        const list = document.getElementById('exerciseList');
+        const filtered = exercises.filter((ex) => {
+          const matchMuscle = activeMuscle === 'Tous' || ex.muscle === activeMuscle;
+          const matchQuery = ex.name.toLowerCase().includes(query.toLowerCase());
+          return matchMuscle && matchQuery;
+        });
+
+        list.innerHTML = filtered
+          .map(
+            (ex) => `
+          <div class="ex-item">
+            <div>
+              <div style="font-size:14px;font-weight:600">${ex.name}</div>
+              <div style="font-size:12px;color:var(--text-secondary);margin-top:2px">${ex.muscle} • ${ex.equip}</div>
+            </div>
+            ${ex.custom ? '<span class="badge-soft">Perso</span>' : ''}
+          </div>`
+          )
+          .join('');
+      }
+
+      document.querySelectorAll('.filter-pill').forEach((pill) => {
+        pill.addEventListener('click', () => {
+          document.querySelectorAll('.filter-pill').forEach((p) => p.classList.remove('active'));
+          pill.classList.add('active');
+          activeMuscle = pill.dataset.muscle;
+          renderExercises();
+        });
+      });
+
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+        query = e.target.value;
+        renderExercises();
+      });
+
+      document.getElementById('customExForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('customName').value.trim();
+        if (!name) return;
+        exercises.unshift({
+          name,
+          muscle: document.getElementById('customMuscle').value,
+          equip: document.getElementById('customEquip').value,
+          custom: true,
+        });
+        document.getElementById('customName').value = '';
+        renderExercises();
+      });
+
+      renderExercises();
+    </script>
   </body>
 </html>
